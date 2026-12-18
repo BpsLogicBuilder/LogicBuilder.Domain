@@ -72,23 +72,33 @@ namespace LogicBuilder.Domain.Tests.Json
             string json = "{\"TypeString\":\"" + typeof(GadgetType).AssemblyQualifiedName + "\"}";
 
             // Act & Assert
-            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<BaseModel>(json));
+            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<BaseModel>(json, Options));
             Assert.False(GadgetType.Instantiated);
         }
 
         [Fact]
-        public void ModelConverterRejects_DescriptorSubtypeFromUnregisteredAssembly()
+        public void ModelConverterRejects_BaseModelSubtypeFromUnregisteredAssembly()
         {
             // Arrange
             string json = "{\"TypeString\":\"" + typeof(ExternalModel).AssemblyQualifiedName + "\"}";
 
             // Act & Assert
-            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<BaseModel>(json));
-            Assert.Throws<JsonException>(() => JsonSerializer.Serialize<BaseModel>(new ExternalModel()));
+            Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<BaseModel>(json, Options));
+            Assert.Throws<JsonException>(() => JsonSerializer.Serialize<BaseModel>(new ExternalModel(), Options));
         }
 
         [Fact]
-        public void ModelConverterAccepts_DescriptorSubtypeFromRegisteredAssembly()
+        public void DeserializerThrows_IfOptionsAreNotProvidedForAbstractClass()
+        {
+            // Arrange
+            string json = "{\"TypeString\":\"" + typeof(ExternalModel).AssemblyQualifiedName + "\"}";
+
+            // Act & Assert
+            Assert.Throws<NotSupportedException>(() => JsonSerializer.Deserialize<BaseModel>(json));
+        }
+
+        [Fact]
+        public void ModelConverterAccepts_BaseModelSubtypeFromRegisteredAssembly()
         {
             // Arrange
             string json = JsonSerializer.Serialize<BaseModel>(new ExternalModel { Name = "A" }, TestSerializationOptions.ExternalModelOptions);
@@ -101,7 +111,7 @@ namespace LogicBuilder.Domain.Tests.Json
         }
 
         [Fact]
-        public void ModelConverterAccepts_DescriptorSubtypeFromRegisteredAssembly_UsingTypesListConstructor()
+        public void ModelConverterAccepts_BaseModelSubtypeFromRegisteredAssembly_UsingTypesListConstructor()
         {
             // Arrange
             JsonSerializerOptions options = new();
@@ -116,7 +126,7 @@ namespace LogicBuilder.Domain.Tests.Json
         }
 
         [Fact]
-        public void DescriptorThrowsJsonException_WhenJsonTpePropertyNameIsNotAString()
+        public void BaseModelThrowsJsonException_WhenJsonTpePropertyNameIsNotAString()
         {
             // Arrange
             JsonSerializerOptions options = new();
