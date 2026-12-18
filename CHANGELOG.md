@@ -1,3 +1,4 @@
+* 2026-12-18 - AB#293: Remove JsonConverter from BaseModel.
 * 2026-12-07 - AB#289: Upgrade test project and workflows to use .NET 11.
 * 2026-10-02 - AB#240: Reuse serialization options in test class.
 * 2026-10-02 - AB#240: Remediate unsafe deserialization.
